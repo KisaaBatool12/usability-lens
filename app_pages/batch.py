@@ -78,21 +78,10 @@ if res is not None:
     usab = out[out["predicted_label"] != "No Concern"]
     complaints = usab[usab["tone"] != "positive"]
     counts = out["predicted_label"].value_counts()
-    top = usab["predicted_label"].value_counts()
     st.divider()
     st.subheader("Results")
-    ui.kpis([
-        ("Reviews analysed", f"{len(out):,}", (f"in {res['secs']:.0f} s" if res["secs"] >= 1 else "in under 1 s") + f" with {res['model']}"),
-        ("Raise a usability concern", f"{len(usab) / max(len(out), 1):.0%}", f"{len(usab):,} reviews"),
-        ("Usability complaints", f"{len(complaints):,}", "negative or mixed tone"),
-        ("Top concern", top.index[0] if len(top) else "–", f"{top.iloc[0]:,} reviews" if len(top) else ""),
-        ("Mean confidence", f"{out['confidence'].mean():.0%}", "of the predicted labels"),
-    ])
 
     # ---- prioritised action plan ----
-    st.markdown("#### Prioritised action plan")
-    st.caption("Priority = number of complaints × severity of the concern (3 = blocks tasks or loses data, 1.5 = look and "
-               "feel) × mean model confidence. Praise is listed as strengths, not as work items.")
     plan = []
     for lab, g in complaints.groupby("predicted_label"):
         info = knowledge.info(lab)
@@ -100,6 +89,20 @@ if res is not None:
                      "severity": info["severity"], "confidence": g["confidence"].mean(),
                      "priority": len(g) * info["severity"] * g["confidence"].mean()})
     plan = pd.DataFrame(plan).sort_values("priority", ascending=False) if plan else pd.DataFrame()
+    top_c = usab["predicted_label"].value_counts()
+    ui.kpis([
+        ("Reviews analysed", f"{len(out):,}", (f"in {res['secs']:.0f} s" if res["secs"] >= 1 else "in under 1 s") + f" with {res['model']}"),
+        ("Raise a usability concern", f"{len(usab) / max(len(out), 1):.0%}", f"{len(usab):,} reviews"),
+        ("Usability complaints", f"{len(complaints):,}", "negative or mixed tone"),
+        ("Most mentioned concern", top_c.index[0] if len(top_c) else "–",
+         f"{top_c.iloc[0]:,} reviews, praise included" if len(top_c) else ""),
+        ("Top priority to fix", plan.iloc[0]["label"] if len(plan) else "–",
+         f"{int(plan.iloc[0]['complaints']):,} complaints" if len(plan) else "no complaints"),
+    ])
+    st.markdown("#### Prioritised action plan")
+    st.caption("Ranked by complaints only: number of complaints × severity of the concern (3 = blocks tasks or loses data, "
+               "1.5 = look and feel) × mean model confidence. Reviews praising an aspect are not work items, so a concern "
+               "that is mentioned often but mostly praised can rank lower.")
     if plan.empty:
         st.success("No usability complaints found in these reviews.")
     else:
@@ -107,7 +110,9 @@ if res is not None:
         for rank, r in enumerate(plan.itertuples(), 1):
             info = knowledge.info(r.label)
             level = "High" if r.priority >= 0.5 * top_p else "Medium" if r.priority >= 0.2 * top_p else "Low"
-            with st.expander(f"{rank}. {r.label} — {r.complaints} complaint{'s' if r.complaints != 1 else ''} ({r.share:.0%}) · {level} priority",
+            mentions = int((usab["predicted_label"] == r.label).sum())
+            with st.expander(f"{rank}. {r.label} — {r.complaints} complaint{'s' if r.complaints != 1 else ''} ({r.share:.0%}) "
+                             f"of {mentions} mentions · {level} priority",
                              expanded=rank <= 2, icon=info["icon"]):
                 a, b = st.columns([1.4, 1], gap="large")
                 with a:
