@@ -1,0 +1,10 @@
+streamlit>=1.45
+onnxruntime>=1.20
+tokenizers>=0.20
+numpy
+pandas
+scikit-learn
+plotly>=5.20
+huggingface_hub>=0.25
+openpyxl
+vaderSentiment
