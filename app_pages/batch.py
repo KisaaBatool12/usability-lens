@@ -12,7 +12,7 @@ M = engine.manifest()
 LABELS = M["labels"]
 MAX_ROWS = 3000
 ui.header("App usability report",
-          "Analyse a collection of reviews from a CSV or Excel file, or select an app from the thesis dataset. Each "
+          "Analyse a collection of reviews from a CSV or Excel file, or select an app or a category from the thesis dataset. Each "
           "review is classified and the usability complaints are summarised as a prioritised action plan.",
           eyebrow="Batch analysis and recommendations")
 
@@ -27,28 +27,38 @@ if src == "Upload a file":
             st.error(f"Could not read the file: {e}")
 else:
     data = engine.reviews()
-    apps = sorted(data["app"].dropna().unique()) if "app" in data else []
-    pick = st.selectbox("App", apps, index=None, placeholder="Choose an app from the dataset")
+    s1, s2 = st.columns([1, 2.2], gap="medium")
+    by = s1.selectbox("Analyse by", ["App", "Category"])
+    col = "app" if by == "App" else "category"
+    options = sorted(data[col].dropna().unique()) if col in data else []
+    pick = s2.selectbox(by, options, index=None, placeholder=f"Choose {'an app' if by == 'App' else 'a category'} from the dataset")
     if pick:
         keep_cols = [c for c in ["text", "app", "category", "platform"] if c in data.columns]
-        df = data[data["app"] == pick][keep_cols].rename(columns={"text": "review"}).reset_index(drop=True)
+        df = data[data[col] == pick][keep_cols].rename(columns={"text": "review"}).reset_index(drop=True)
         plat_txt = ""
         if "platform" in df:
             plat_txt = " · " + " · ".join(f"{p}: {n}" for p, n in df["platform"].value_counts().items())
-        st.caption(f"{len(df)} reviews of {pick}{plat_txt}. The model labels them from scratch; the experts' labels are not used here.")
+        extra = f" from {df['app'].nunique()} apps" if by == "Category" and "app" in df else ""
+        st.caption(f"{len(df):,} reviews of {pick}{extra}{plat_txt}. The model labels them from scratch; the experts' "
+                   "labels are not used here.")
 
 if df is not None and len(df):
     cols = list(df.columns)
     guess = next((c for c in cols if str(c).lower() in ("review", "reviews", "text", "content", "comment", "body")), cols[0])
-    c1, c2, c3 = st.columns(3)
-    text_col = c1.selectbox("Column with the review text", cols, index=cols.index(guess))
-    plat_guess = next((c for c in cols if any(k in str(c).lower() for k in ("platform", "store", "source"))), None)
-    plat_col = c2.selectbox("Platform column (Google Play / App Store)", ["(none)"] + cols,
-                            index=(cols.index(plat_guess) + 1) if plat_guess and plat_guess != text_col else 0,
-                            help="Optional. Adds a comparison of concerns per platform to the report.")
-    app_guess = next((c for c in cols if "app" in str(c).lower() and c != plat_col), None)
-    group_col = c3.selectbox("Optional: column to compare groups (e.g. app or version)", ["(none)"] + cols,
-                             index=(cols.index(app_guess) + 1) if app_guess and app_guess != text_col else 0)
+    if src != "Upload a file":           # thesis dataset: the columns are known, no need to ask
+        text_col = "review"
+        plat_col = "platform" if "platform" in cols else "(none)"
+        group_col = "app" if by == "Category" else "(none)"
+    else:
+        c1, c2, c3 = st.columns(3)
+        text_col = c1.selectbox("Column with the review text", cols, index=cols.index(guess))
+        plat_guess = next((c for c in cols if any(k in str(c).lower() for k in ("platform", "store", "source"))), None)
+        plat_col = c2.selectbox("Platform column (Google Play / App Store)", ["(none)"] + cols,
+                                index=(cols.index(plat_guess) + 1) if plat_guess and plat_guess != text_col else 0,
+                                help="Optional. Adds a comparison of concerns per platform to the report.")
+        app_guess = next((c for c in cols if "app" in str(c).lower() and c != plat_col), None)
+        group_col = c3.selectbox("Optional: column to compare groups (e.g. app or version)", ["(none)"] + cols,
+                                 index=(cols.index(app_guess) + 1) if app_guess and app_guess != text_col else 0)
     texts = df[text_col].fillna("").astype(str).str.strip()
     keep = texts.str.len() > 0
     if (~keep).sum():

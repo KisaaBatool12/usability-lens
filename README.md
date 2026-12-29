@@ -7,10 +7,8 @@ app team should do.
 
 | Page | What it does |
 |---|---|
-| Overview | Thesis title, research pipeline, headline results and links to every page |
-| Category insights | Which concerns each app category and platform raises most (expert labels) |
 | Analyse a review | Label, confidence, runner-up label, word-level explanation, recommended actions, similar expert-labelled reviews, optional comparison of all models |
-| App report | Upload a CSV/Excel of reviews (or pick an app from the dataset): label distribution, tone, per-app heatmap, prioritised action plan, CSV and Markdown downloads |
+| App report | Upload a CSV/Excel of reviews, or pick an app or a category from the dataset: label distribution, tone, per-app heatmap, prioritised action plan, CSV and Markdown downloads |
 | Model performance | Leaderboard of every thesis experiment, deployed-model check, per-label results, confusion matrix, standard vs efficient attention |
 | Usability framework | Label definitions, standards and cues, dataset explorer by app category |
 | About | Method and limitations |
@@ -42,7 +40,7 @@ You need a free Hugging Face account and a **write** token saved as the Colab se
    ```
 4. Click **Deploy**. The first start takes 3–5 minutes (it installs packages and downloads the models).
 
-**Optional: your name on the cover page and footer.** Add to Secrets:
+**Optional: your name in the footer.** Add to Secrets:
 ```toml
 THESIS_AUTHOR = "Your Name"
 THESIS_SUPERVISOR = "Dr. Supervisor Name"

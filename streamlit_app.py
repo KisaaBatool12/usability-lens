@@ -17,21 +17,13 @@ M = engine.manifest()
 if "model_key" not in st.session_state:
     st.session_state.model_key = M["default_model"]
 
-pages = {
-    "": [st.Page("app_pages/overview.py", title="Overview", icon=":material/home:", default=True)],
-    "Classify": [
-        st.Page("app_pages/analyse.py", title="Review analysis", icon=":material/search:"),
-        st.Page("app_pages/batch.py", title="App report", icon=":material/insights:"),
-    ],
-    "Insights": [
-        st.Page("app_pages/categories.py", title="Category insights", icon=":material/category:"),
-        st.Page("app_pages/performance.py", title="Model performance", icon=":material/leaderboard:"),
-    ],
-    "Research": [
-        st.Page("app_pages/framework.py", title="Usability framework", icon=":material/menu_book:"),
-        st.Page("app_pages/about.py", title="About & limitations", icon=":material/info:"),
-    ],
-}
+pages = [
+    st.Page("app_pages/analyse.py", title="Analyse a review", icon=":material/search:", default=True),
+    st.Page("app_pages/batch.py", title="App report (many reviews)", icon=":material/insights:"),
+    st.Page("app_pages/performance.py", title="Model performance", icon=":material/leaderboard:"),
+    st.Page("app_pages/framework.py", title="Usability framework", icon=":material/menu_book:"),
+    st.Page("app_pages/about.py", title="About", icon=":material/info:"),
+]
 nav = st.navigation(pages)
 st.logo(str(ui.ASSETS / "logo.svg"), icon_image=str(ui.ASSETS / "icon.svg"), size="large")
 
