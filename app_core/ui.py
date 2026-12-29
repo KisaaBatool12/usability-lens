@@ -29,8 +29,32 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="13" cy="13"
         'c1.2 1.4 0.2 3.2-3.4 5.6z" fill="#d6336c"/></svg>')
 
 
+THESIS_TITLE = ("Mining Software Repositories and Knowledge Extraction for Automated Identification of Usability "
+                "Issues in Mobile Applications")
+
+
+def thesis_info():
+    """Thesis details for the cover and footer. Author and supervisor can be set as Streamlit secrets."""
+    from app_core.engine import _secret
+    author, supervisor = _secret("THESIS_AUTHOR", ""), _secret("THESIS_SUPERVISOR", "")
+    parts = [p for p in [author, f"Supervisor: {supervisor}" if supervisor else ""] if p]
+    return {"title": THESIS_TITLE, "programme": "MS Software Engineering · FAST-NUCES",
+            "author": author, "author_line": " · ".join(parts)}
+
+
+def footer():
+    t = thesis_info()
+    who = f"{html.escape(t['author'])} · " if t["author"] else ""
+    st.html(f'<div class="ul-footer"><div><b>UsabilityLens</b> · research demonstrator for the MS thesis '
+            f'<i>{html.escape(t["title"])}</i></div><div>{who}{html.escape(t["programme"])} · models: fine-tuned '
+            f'transformers (ONNX, CPU) · labels: ISO/IEC 9126, ISO/IEC 25010:2023, FURPS+</div></div>')
+
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+
+
 def load_css():
-    css = (Path(__file__).resolve().parents[1] / "assets" / "style.css").read_text()
+    css = (ASSETS / "style.css").read_text()
     st.html(f"<style>{css}</style>")
 
 
@@ -161,8 +185,8 @@ def hbar(values, names, height=None, fmt=".0f", color=BLUE, hover="%{y}: %{x}"):
     fig = go.Figure(go.Bar(x=values, y=names, orientation="h", marker_color=color, marker_cornerradius=4,
                            text=[format(v, fmt) for v in values], textposition="outside", cliponaxis=False,
                            hovertemplate=hover + "<extra></extra>"))
-    base_layout(fig, height=height or 28 * len(names) + 40, bargap=0.3)
-    fig.update_xaxes(visible=False)
+    base_layout(fig, height=height or 28 * len(names) + 40, bargap=0.3, margin=dict(l=10, r=40, t=10, b=10))
+    fig.update_xaxes(visible=False, range=[0, max(values) * 1.15 if len(values) else 1])
     return fig
 
 

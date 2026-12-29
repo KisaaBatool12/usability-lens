@@ -16,7 +16,7 @@ with c1:
    student annotators and then validated by three experts (one academic, two from industry).
 2. **Models.** BERT, DistilBERT, RoBERTa (base and large), DeBERTa-v3, ELECTRA and three small language models were
    fine-tuned with class-weighted loss, with and without memory-efficient (Flash) attention.
-3. **Deployment.** The best models that fit free CPU hosting were exported to ONNX and compressed to 8-bit integers.
+3. **Deployment.** The best models that fit free CPU hosting were exported to ONNX and, where this kept accuracy, compressed to 8-bit integers.
    The compressed models were re-tested on the full test set before deployment (see *Model performance*).
 4. **Recommendations.** Each label links to recommended design actions drawn from established usability practice
    (ISO 9241-110 dialogue principles and Nielsen's heuristics). In the app report, concerns are ranked by number of
@@ -37,3 +37,5 @@ with c2:
     st.markdown("PyTorch and Hugging Face Transformers (training) · ONNX Runtime and Tokenizers (inference) · "
                 "scikit-learn · Plotly · Streamlit")
 st.caption(f"Model bundle created {M.get('created', '')}.")
+
+ui.footer()

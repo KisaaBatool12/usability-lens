@@ -49,3 +49,5 @@ if len(data):
         for t, app in ex.sample(min(6, len(ex)), random_state=1)[["text", "app"]].itertuples(index=False):
             st.html(f'<div class="ul-sim"><div class="ul-sim-text">{html.escape(ui.clip(t, 350))}</div>'
                     f'<span class="ul-muted">{html.escape(str(app)) if isinstance(app, str) else ""}</span></div>')
+
+ui.footer()

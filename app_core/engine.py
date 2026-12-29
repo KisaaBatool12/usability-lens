@@ -95,6 +95,14 @@ def reviews() -> pd.DataFrame:
         return pd.DataFrame(columns=["text", "label_name", "split", "app", "category"])
     d = pd.read_csv(p)
     d["text"] = d["text"].fillna("").astype(str)
+    if "platform" not in d.columns:             # older bundles: add the platform from the lookup shipped with the app
+        lookup = APP_ROOT / "data" / "review_platform.csv.gz"
+        if lookup.exists():
+            import hashlib
+            m = pd.read_csv(lookup).drop_duplicates("key").set_index("key")["platform"]
+            d["platform"] = d["text"].str.strip().map(lambda t: hashlib.md5(t.encode()).hexdigest()[:12]).map(m)
+    else:
+        d["platform"] = d["platform"].replace({"google_play": "Google Play", "app_store": "App Store"})
     return d
 
 

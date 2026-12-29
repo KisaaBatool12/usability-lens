@@ -7,6 +7,8 @@ app team should do.
 
 | Page | What it does |
 |---|---|
+| Overview | Thesis title, research pipeline, headline results and links to every page |
+| Category insights | Which concerns each app category and platform raises most (expert labels) |
 | Analyse a review | Label, confidence, runner-up label, word-level explanation, recommended actions, similar expert-labelled reviews, optional comparison of all models |
 | App report | Upload a CSV/Excel of reviews (or pick an app from the dataset): label distribution, tone, per-app heatmap, prioritised action plan, CSV and Markdown downloads |
 | Model performance | Leaderboard of every thesis experiment, deployed-model check, per-label results, confusion matrix, standard vs efficient attention |
@@ -40,6 +42,12 @@ You need a free Hugging Face account and a **write** token saved as the Colab se
    ```
 4. Click **Deploy**. The first start takes 3–5 minutes (it installs packages and downloads the models).
 
+**Optional: your name on the cover page and footer.** Add to Secrets:
+```toml
+THESIS_AUTHOR = "Your Name"
+THESIS_SUPERVISOR = "Dr. Supervisor Name"
+```
+
 **If the app runs out of memory** (the free tier allows roughly 1–2.7 GB), add this secret to load only the smaller
 models, then reboot the app from its menu:
 ```toml
@@ -71,7 +79,7 @@ sample_reviews.csv        small file for trying the App report page
 
 ## Notes for the thesis
 
-- The deployed models are int8-compressed copies of the trained models. The export notebook re-scores each on the full
+- The deployed models are int8-compressed copies of the trained models (a small model that loses accuracy when compressed is deployed uncompressed). The export notebook re-scores each on the full
   test set and refuses to export a model whose macro-F1 drops by more than one point; the app shows both scores.
 - The recommended actions are curated design guidance attached to each label (ISO 9241-110, Nielsen's heuristics),
   not model output. Tone (complaint or praise) uses the VADER word list.

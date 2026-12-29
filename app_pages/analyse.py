@@ -22,14 +22,26 @@ def use_sample():
         st.session_state.review_text = samples[pick]
 
 
-st.pills("Try an example", list(samples), key="sample_pick", on_change=use_sample)
-text = st.text_area("Review text", key="review_text", height=120, max_chars=3000,
+def sync_model():
+    st.session_state.model_key = st.session_state.model_key_page
+
+
+st.session_state.model_key_page = st.session_state.model_key      # keep in step with the sidebar choice
+text = st.text_area("Enter a review", key="review_text", height=130, max_chars=3000,
                     placeholder="e.g. I can't find where to change my password, the settings menu is a mess.")
-c1, c2, c3 = st.columns([1.2, 1.6, 3])
-go_btn = c1.button("Analyse", type="primary", icon=":material/auto_awesome:", width="stretch")
-compare = c2.toggle("Compare all models", value=False, help="Runs every exported model plus a classical TF-IDF model.")
-explain_on = c3.toggle("Explain the prediction", value=True,
-                       help="Removes one word at a time and measures how much the prediction depends on it.")
+st.pills("Or try an example", list(samples), key="sample_pick", on_change=use_sample)
+
+with st.container(border=True):
+    o1, o2 = st.columns([1.5, 1], gap="large")
+    o1.segmented_control("Model", M["models"], key="model_key_page", on_change=sync_model, required=True,
+                         format_func=lambda k: M["model_meta"][k]["name"] + (" ★" if k == M["best_model"] else ""),
+                         help="★ = most accurate on the test set. Smaller models answer faster.")
+    with o2:
+        st.write("")
+        compare = st.toggle("Compare all models", value=False, help="Runs every deployed model plus a classical TF-IDF model.")
+        explain_on = st.toggle("Explain the prediction", value=True,
+                               help="Removes one word at a time and measures how much the prediction depends on it.")
+go_btn = st.button("Identify usability label", type="primary", icon=":material/label:")
 
 if go_btn and not text.strip():
     st.warning("Type or paste a review first.")
@@ -98,3 +110,5 @@ if run:
             meta = " · ".join(html.escape(str(x)) for x in [r.get("app"), r.get("category")] if isinstance(x, str))
             cols[i % 2].html(f'<div class="ul-sim"><div class="ul-sim-text">{html.escape(ui.clip(r["text"], 400))}</div>'
                              f'{ui.badge(r["label_name"], "sm")} <span class="ul-muted">{meta}</span></div>')
+
+ui.footer()

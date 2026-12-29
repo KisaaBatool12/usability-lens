@@ -44,17 +44,18 @@ with tab1:
                                     "system": "System", "family": "Family", "seeds": "Seeds", "note": "Training"})
 
 with tab2:
-    st.markdown("These are the models running in this app. They were converted to ONNX and compressed to 8-bit "
-                "integers so they fit the free CPU hosting. Each was re-scored on the full test set after compression.")
+    st.markdown("These are the models running in this app. Each was converted to ONNX and, where accuracy allowed, "
+                "compressed to 8-bit integers so it fits free CPU hosting. A model that lost more than one macro-F1 point "
+                "when compressed is kept uncompressed. Every model was re-scored on the full test set after conversion.")
     rows = []
     for k in M["models"]:
         m = M["model_meta"][k]
-        rows.append({"Model": m["name"], "Original macro-F1": m.get("original_test_macro_f1"),
-                     "Compressed macro-F1": m.get("test_macro_f1"), "Same prediction as original": m.get("agreement_with_original_pct", np.nan) / 100,
+        rows.append({"Model": m["name"], "Format": m.get("precision", "int8"), "Original macro-F1": m.get("original_test_macro_f1"),
+                     "Deployed macro-F1": m.get("test_macro_f1"), "Same prediction as original": m.get("agreement_with_original_pct", np.nan) / 100,
                      "Size (MB)": m.get("size_mb"), "ms per review (CPU)": m.get("cpu_ms_per_review")})
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
                  column_config={"Original macro-F1": st.column_config.NumberColumn(format="%.4f"),
-                                "Compressed macro-F1": st.column_config.NumberColumn(format="%.4f"),
+                                "Deployed macro-F1": st.column_config.NumberColumn(format="%.4f"),
                                 "Same prediction as original": st.column_config.NumberColumn(format="percent")})
     st.caption("The small language models (Qwen3 0.6B/1.7B, SmolLM3 3B) are too large for free CPU hosting, so they "
                "appear only in the leaderboard.")
@@ -115,3 +116,5 @@ with tab4:
                            title=dict(text=title, font=dict(size=14)), legend=dict(orientation="h", y=-0.15, x=0))
             with cols[i % 2]:
                 ui.show(fig)
+
+ui.footer()
